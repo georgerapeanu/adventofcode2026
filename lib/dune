@@ -2,4 +2,4 @@
  (name advent)
  (libraries core)
  (preprocess (pps ppx_jane))
- (modules day1 day2))
+ (modules day1 day2 day3))
