@@ -1,5 +1,5 @@
 (library
  (name advent)
- (libraries core)
+ (libraries core angstrom)
  (preprocess (pps ppx_jane))
- (modules day1 day2 day3 day4))
+ (modules day1 day2 day3 day4 day5))
