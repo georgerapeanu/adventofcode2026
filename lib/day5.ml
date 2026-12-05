@@ -27,13 +27,7 @@ let t_parser =
 
 let t_list_parser =
   let open Angstrom in
-  fix (fun t_list_parser ->
-      choice
-        [
-          lift2 List.cons (t_parser <* char ' ') t_list_parser;
-          lift List.singleton t_parser;
-          return [];
-        ])
+  sep_by (char ' ') t_parser
 
 let t_list_of_string s =
   Angstrom.parse_string t_list_parser s ~consume:All |> Result.ok_or_failwith
@@ -49,12 +43,7 @@ let apply ~acc = function
   | Oct -> Printf.sprintf "%o" acc |> Int.of_string
   | Backspace -> acc / 10
 
-let eval t_list =
-  let rec eval_inner ~acc = function
-    | [] -> acc
-    | t :: tl -> eval_inner tl ~acc:(apply t ~acc)
-  in
-  eval_inner t_list ~acc:0
+let eval = List.fold ~init:0 ~f:(fun acc t -> apply t ~acc)
 
 let part1 (lines : string list) : string =
   let buttons = List.concat_map lines ~f:t_list_of_string in
