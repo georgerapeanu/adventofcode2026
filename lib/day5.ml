@@ -10,25 +10,14 @@ type t =
 
 let t_parser =
   let open Angstrom in
+  let digit = satisfy Char.is_digit >>| Char.get_digit_exn in
   let parsers =
     List.map
       [
-        lift
-          (fun x -> Append x)
-          (satisfy Char.is_digit >>| String.of_char >>| int_of_string);
-        lift
-          (fun x -> Mul x)
-          (char '*' *> satisfy Char.is_digit
-          >>| String.of_char >>| int_of_string);
-        lift
-          (fun x -> Div x)
-          (char '/' *> satisfy Char.is_digit
-          >>| String.of_char >>| int_of_string);
-        lift2
-          (fun x y -> Replace (x, y))
-          (satisfy Char.is_digit >>| String.of_char >>| int_of_string
-         <* string "->")
-          (satisfy Char.is_digit >>| String.of_char >>| int_of_string);
+        (digit >>| fun x -> Append x);
+        (char '*' *> digit >>| fun x -> Mul x);
+        (char '/' *> digit >>| fun x -> Div x);
+        lift2 (fun x y -> Replace (x, y)) (digit <* string "->") digit;
         string "oct" *> return Oct;
         string "bksp" *> return Backspace;
       ]
